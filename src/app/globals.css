@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand: green from the MVT logo */
+  --color-brand-50: #ecfdf3;
+  --color-brand-100: #d1fae1;
+  --color-brand-200: #a7f3c8;
+  --color-brand-300: #6ee7a6;
+  --color-brand-400: #34d37f;
+  --color-brand-500: #0fb35f;
+  --color-brand-600: #009846;
+  --color-brand-700: #067a3a;
+  --color-brand-800: #085f30;
+  --color-brand-900: #074e29;
+  --color-brand-950: #032c17;
+
+  /* Accent: amber from the original site */
+  --color-accent-300: #f9d98a;
+  --color-accent-400: #f2c55e;
+  --color-accent-500: #efb443;
+  --color-accent-600: #d9982a;
+
+  /* Ink: deep navy-charcoal for dark sections */
+  --color-ink-950: #060b14;
+  --color-ink-900: #0b1220;
+  --color-ink-800: #111a2b;
+  --color-ink-700: #1b2537;
+  --color-ink-600: #2a3548;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 10px 40px -12px rgb(6 11 20 / 0.18);
+  --shadow-glow: 0 0 0 1px rgb(0 152 70 / 0.25), 0 18px 50px -20px rgb(0 152 70 / 0.5);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0b1220;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #009846;
+  color: #fff;
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply py-20 sm:py-24 lg:py-28;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-600;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-6 bg-brand-600;
+  }
+  .heading-xl {
+    @apply font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl;
+  }
+  .heading-lg {
+    @apply font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem];
+  }
+  .heading-md {
+    @apply font-display text-2xl font-semibold leading-tight tracking-tight sm:text-3xl;
+  }
+  .prose-muted {
+    @apply text-base leading-relaxed text-slate-600 sm:text-lg;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .grid-bg-light {
+    background-image:
+      linear-gradient(to right, rgb(11 18 32 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(11 18 32 / 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+}
+
+/* Reduce motion for users that prefer it */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Modern overlay-style scrollbar for the admin sidebar menu: a slim rounded
+   pill inset from the edges, almost invisible at rest, brighter while the
+   menu is hovered, brand green while dragged. No arrow buttons.
+   Chromium/Safari use the ::-webkit rules; Firefox the standard properties. */
+@utility scrollbar-sidebar {
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 10px;
+  }
+  &::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: rgb(255 255 255 / 0.06);
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 0.22);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(255 255 255 / 0.35);
+  }
+  &::-webkit-scrollbar-thumb:active {
+    background-color: rgb(0 152 70 / 0.85);
+  }
+  &::-webkit-scrollbar-button,
+  &::-webkit-scrollbar-corner {
+    display: none;
+    background: transparent;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  }
+}
