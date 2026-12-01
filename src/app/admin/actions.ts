@@ -110,7 +110,10 @@ const paragraphs = (text: string) =>
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The public site shows database content everywhere, so refresh it all. */
-const refreshSite = () => revalidatePath("/", "layout");
+const refreshSite = () => {
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/home");
+};
 
 /** Enable or disable the public Innovation section. */
 

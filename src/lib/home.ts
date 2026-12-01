@@ -106,7 +106,6 @@
 
 import "server-only";
 import { connection } from "next/server";
-import { cache } from "react";
 import { heroSlides as defaultSlides, stats as defaultStats, welcome } from "@/data/content";
 import { connectDb, isDbConfigured, reportDbError } from "./db";
 import { SettingModel } from "./models";
@@ -184,32 +183,32 @@ async function readSection<S extends Section>(section: S): Promise<HomeContent[S
   return doc?.value ?? DEFAULT_HOME[section];
 }
 
-/** Public read (cached per request); uses the updated default hero backgrounds. */
-export const getHomeContent = cache(async (): Promise<HomeContent> => {
+/** Public read; fetches the latest database-backed home content on each server render. */
+export async function getHomeContent(): Promise<HomeContent> {
   await connection();
   if (!isDbConfigured()) return DEFAULT_HOME;
   try {
-    const [, about, stats] = await Promise.all([
+    const [hero, about, stats] = await Promise.all([
       readSection("hero"),
       readSection("about"),
       readSection("stats"),
     ]);
-    return { hero: DEFAULT_HOME.hero, about, stats };
+    return { hero: hero.length ? hero : DEFAULT_HOME.hero, about, stats };
   } catch (err) {
     reportDbError("home", err);
     return DEFAULT_HOME;
   }
-});
+};
 
 /* ---------- Admin ---------- */
 
 export async function getHomeContentAdmin(): Promise<HomeContent> {
-  const [, about, stats] = await Promise.all([
+  const [hero, about, stats] = await Promise.all([
     readSection("hero"),
     readSection("about"),
     readSection("stats"),
   ]);
-  return { hero: DEFAULT_HOME.hero, about, stats };
+  return { hero, about, stats };
 }
 
 export async function saveHomeSection<S extends Section>(section: S, value: HomeContent[S]) {

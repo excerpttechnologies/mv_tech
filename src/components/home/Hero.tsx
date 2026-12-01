@@ -25,6 +25,10 @@ export default function Hero({ slides: heroSlides }: { slides: HeroSlide[] }) {
     return () => clearInterval(id);
   }, [active, heroSlides.length]);
 
+  useEffect(() => {
+    if (active >= heroSlides.length) setActive(0);
+  }, [active, heroSlides.length]);
+
   const slide = heroSlides[active];
   const isSlideOne = active === 0;
 
