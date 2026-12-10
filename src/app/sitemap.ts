@@ -10,6 +10,7 @@ const staticRoutes = [
   "/research-development",
   "/our-machinery",
   "/industry",
+  "/innovation",
   "/career",
   "/contact-us",
   "/social-responsibility",

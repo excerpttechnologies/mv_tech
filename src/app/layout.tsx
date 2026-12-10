@@ -1,9 +1,7 @@
-
 import type { Metadata } from "next";
 import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import { site } from "@/data/site";
-import SiteShell from "@/components/layout/SiteShell";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -39,15 +37,16 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} | Valve & Precision Machined Components`,
     description: site.description,
-    images: [{ url: "/images/home-banner/1.jpg", width: 1920, height: 800 }],
+    images: [{ url: "/images/home-banner/cnc-lathe.png", width: 1920, height: 800 }],
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable} h-full`}>
+      {/* Browser extensions (e.g. ColorZilla) add attributes to <body> before React loads. */}
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
-        <SiteShell>{children}</SiteShell>
+        {children}
       </body>
     </html>
   );

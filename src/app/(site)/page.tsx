@@ -4,7 +4,7 @@ import Welcome from "@/components/home/Welcome";
 import Stats from "@/components/home/Stats";
 import ProductsShowcase from "@/components/home/ProductsShowcase";
 import Capabilities from "@/components/home/Capabilities";
-import Machinery from "@/components/home/Machinery";
+// import Machinery from "@/components/home/Machinery";
 import Csr from "@/components/home/Csr";
 import Clients from "@/components/home/Clients";
 import ContactCta from "@/components/home/ContactCta";
@@ -14,11 +14,7 @@ import { getCategories } from "@/lib/categories";
 import { byCategory } from "@/data/products";
 
 export default async function HomePage() {
-  const [home, products, categories] = await Promise.all([
-    getHomeContent(),
-    getProducts(),
-    getCategories(),
-  ]);
+  const [home, products, categories] = await Promise.all([getHomeContent(), getProducts(), getCategories()]);
   // Live counts for "automatic" stats: visible products, and categories that have them.
   const counts = {
     products: products.length,
@@ -39,7 +35,7 @@ export default async function HomePage() {
       <Stats stats={stats} />
       <ProductsShowcase />
       <Capabilities />
-      <Machinery />
+      {/* <Machinery /> */}
       <Csr />
       <Clients />
       <ContactCta />

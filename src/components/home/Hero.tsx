@@ -1,115 +1,180 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
-import { ChevronDown, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Factory, Layers, Settings } from "lucide-react";
 import type { HeroSlide } from "@/lib/home";
-import { site } from "@/data/site";
+import { heroSlides as defaultSlides } from "@/data/content";
 import { ArrowIcon, ButtonLink } from "@/components/ui/Button";
 import { useQuote } from "@/components/forms/QuoteModal";
 
 const INTERVAL = 7000;
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+/** The built-in banners shipped with the site; anything else was uploaded in Admin → Home page. */
+const isBuiltIn = (src: string) => src === "/images/home-banner/1.mp4";
+
+const facts = [
+  { icon: Factory, a: "Oil & Gas", b: "Petrochemical" },
+  { icon: Settings, a: "Engineering", b: "Manufacturing" },
+  { icon: Layers, a: "Alloy · Stainless", b: "Duplex · Super Duplex" },
+];
+
+/**
+ * Off-screen warm-up for every slide's media, mounted once for the whole
+ * slider's lifetime (outside the AnimatePresence that swaps slides in/out).
+ *
+ * Only the *active* slide's picture is ever rendered by HeroVisual, so
+ * without this, slide 2/3's image doesn't start downloading until the
+ * moment the slider switches to it — and because it isn't marked
+ * `priority`, the browser lazy-loads it. If that download+decode takes
+ * longer than the slide's fade/scale-in animation (0.8s), the animation
+ * finishes with nothing to paint yet, and nothing then forces a repaint
+ * once the image *does* finish loading — so the visual stays blank until
+ * an unrelated UI event happens to repaint the page. Preloading every
+ * slide's media up front means it is already decoded and cached well
+ * before the slider ever reveals it.
+ */
+function HeroPreload({ slides }: { slides: HeroSlide[] }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0">
+      {slides.map((s, i) => {
+        if (isBuiltIn(s.src)) return null;
+        if (s.kind === "video") {
+          // eslint-disable-next-line jsx-a11y/media-has-caption
+          return <video key={`${i}-${s.src}`} src={s.src} muted preload="auto" />;
+        }
+        return (
+          <div key={`${i}-${s.src}`} className="relative h-px w-px">
+            <Image src={s.src} alt="" fill loading="eager" sizes="(min-width: 1024px) 50vw, 90vw" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Right-hand picture: the built-in valve artwork, or an uploaded image/video inside the same slanted frame. */
+function HeroImage({ src, fallback }: { src: string; fallback?: string }) {
+  const [current, setCurrent] = useState(src);
+  return (
+    <Image
+      src={current}
+      alt=""
+      fill
+      priority
+      sizes="(min-width: 1024px) 50vw, 90vw"
+      className="object-cover"
+      onError={() => {
+        if (fallback && current !== fallback) setCurrent(fallback);
+      }}
+    />
+  );
+}
+
+function HeroVisual({
+  slide,
+  index,
+  priority,
+}: {
+  slide: HeroSlide;
+  index: number;
+  priority: boolean;
+}) {
+  if (isBuiltIn(slide.src)) {
+    return (
+      <Image
+        src="/images/hero/hero-valve.png"
+        alt="Industrial valve at a refinery"
+        width={848}
+        height={770}
+        priority={priority}
+        sizes="(min-width: 1024px) 50vw, 90vw"
+        className="h-auto w-full"
+      />
+    );
+  }
+  return (
+    <div className="relative aspect-[848/770] w-full">
+      <span className="absolute top-[15%] right-[1%] h-[50%] w-[27%] -skew-x-[18deg] rounded-3xl bg-linear-to-b from-brand-200 to-brand-500/80" />
+      <span className="absolute -bottom-4  left-[2%] h-[24%] w-[16%] skew-x-[28deg] rotate-45 rounded-xl bg-linear-to-b from-brand-300 to-brand-500" />
+      <div className="absolute inset-[4%_7%_2%_6%] overflow-hidden bg-brand-100 [clip-path:polygon(30%_0,100%_0,68%_100%,0_100%)]">
+        {slide.kind === "video" ? (
+          <video
+            className="h-full w-full object-cover"
+            src={slide.src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster={slide.poster}
+          />
+        ) : (
+          <HeroImage src={slide.src} fallback={defaultSlides[index]?.src} />
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Hero({ slides: heroSlides }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(0);
   const { openQuote } = useQuote();
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-8%"]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   useEffect(() => {
-    const id = setInterval(() => setActive((i) => (i + 1) % heroSlides.length), INTERVAL);
+    const id = setInterval(
+      () => setActive((i) => (i + 1) % heroSlides.length),
+      INTERVAL,
+    );
     return () => clearInterval(id);
   }, [active, heroSlides.length]);
 
-  useEffect(() => {
-    if (active >= heroSlides.length) setActive(0);
-  }, [active, heroSlides.length]);
-
   const slide = heroSlides[active];
-  const isSlideOne = active === 0;
+  // The last word of the title is highlighted in the brand colour with a hand-drawn underline.
+  const words = slide.title.trim().split(/\s+/);
+  const last = words.pop() ?? "";
+  const lead = words.join(" ");
+
+  const item = (y: number) => ({
+    hidden: { opacity: 0, y },
+    show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
+    exit: { opacity: 0, y: -10, transition: { duration: 0.25 } },
+  });
 
   return (
-    <section ref={sectionRef} className="relative flex min-h-[100svh] items-center overflow-hidden bg-ink-950 text-white">
-      {/* Backgrounds */}
-      <motion.div
-        style={{ y: bgY }}
-        className={isSlideOne ? "absolute inset-0" : "absolute inset-x-0 -top-[10%] -bottom-[10%]"}
+    <section className="relative isolate overflow-hidden bg-linear-to-br from-white via-brand-50/60 to-brand-100/70">
+      <HeroPreload slides={heroSlides} />
+      {/* Soft background shapes */}
+      <div className="pointer-events-none absolute -top-40 -right-32 -z-10 h-[620px] w-[620px] animate-float-slow rounded-full bg-brand-200/40 blur-[110px]" />
+      <div className="pointer-events-none absolute -bottom-40 -left-24 -z-10 h-[420px] w-[420px] animate-float rounded-full bg-brand-100/80 blur-[100px]" />
+      <svg
+        className="pointer-events-none absolute -left-[3%] bottom-0 -z-10 h-32 w-[106%] animate-sway text-brand-200/50"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+        aria-hidden="true"
       >
-      <AnimatePresence mode="sync">
-        <motion.div
-          key={active}
-          initial={{ opacity: 0, scale: 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ opacity: { duration: 1.2 }, scale: { duration: 8, ease: "linear" } }}
-          className="absolute inset-0"
-        >
-          {slide.kind === "video" ? (
-            // Uploaded videos may be MP4 or WebM, so let the browser detect the type.
-            <video
-              className="h-full w-full object-cover"
-              src={slide.src}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster={slide.poster}
-            />
-          ) : (
-            <Image
-              src={slide.src}
-              alt=""
-              fill
-              priority={active === 0}
-              sizes="100vw"
-              className={isSlideOne ? "object-cover object-[50%_50%]" : "object-cover"}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
-      </motion.div>
-      <div
-        className={isSlideOne
-          ? "absolute inset-0 bg-[linear-gradient(90deg,rgba(3,18,38,.72)_0%,rgba(4,25,50,.46)_36%,rgba(5,40,70,.10)_72%,rgba(3,15,30,.14)_100%)]"
-          : "absolute inset-0 bg-[linear-gradient(90deg,rgba(4,18,38,.96)_0%,rgba(6,30,58,.82)_42%,rgba(6,38,68,.18)_72%,rgba(3,15,30,.42)_100%)]"
-        }
-      />
-      <div
-        className={isSlideOne
-          ? "absolute inset-0 bg-[linear-gradient(180deg,rgba(3,12,28,.18)_0%,transparent_28%,transparent_68%,rgba(3,12,28,.52)_100%)]"
-          : "absolute inset-0 bg-[linear-gradient(180deg,rgba(3,12,28,.32)_0%,transparent_25%,transparent_68%,rgba(3,12,28,.72)_100%)]"
-        }
-      />
-      <div
-        className={isSlideOne
-          ? "absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_78%_38%,rgba(47,204,137,.16),transparent_22%)]"
-          : "absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_78%_38%,rgba(47,204,137,.20),transparent_22%),linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] [background-size:auto,48px_48px,48px_48px]"
-        }
-      />
+        <path
+          d="M0 78C200 28 420 112 700 66s520-48 740-8V120H0Z"
+          fill="currentColor"
+        />
+      </svg>
+      <svg
+        className="pointer-events-none absolute -left-[3%] bottom-0 -z-10 h-20 w-[106%] animate-sway text-brand-100 [animation-delay:-5s] [animation-direction:alternate-reverse]"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 60C260 110 520 20 820 62s420 34 620-10V120H0Z"
+          fill="currentColor"
+        />
+      </svg>
 
-      {!isSlideOne && <div className="pointer-events-none absolute -bottom-36 -left-52 h-[430px] w-[55%] rounded-[50%] border-[3px] border-brand-400/70 shadow-[0_-18px_48px_rgba(16,185,129,.12)]" />}
-      {!isSlideOne && <div className="pointer-events-none absolute -bottom-24 -left-20 h-[260px] w-[68%] rounded-[50%] border border-brand-300/25" />}
-
-      {/* Content */}
-      <motion.div style={{ y: contentY, opacity: contentOpacity }} className="container-x relative z-10 pt-44 pb-24 sm:pt-48 lg:pt-52 lg:pb-28">
-        <div className="max-w-[760px]">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-300/40 bg-[#08182a]/75 px-4 py-2 text-xs font-medium shadow-[0_12px_40px_rgba(0,0,0,.18)] backdrop-blur-md"
-          >
-            <ShieldCheck className="h-4 w-4 text-brand-400" />
-            Certified {site.certification}
-            <span className="mx-1 h-3 w-px bg-white/30" />
-            <span className="text-accent-400">{site.anniversary}</span>
-          </motion.div>
-
+      <div className="container-x grid items-center gap-8 pt-28 pb-32 md:pt-44 lg:min-h-[100svh] lg:grid-cols-[1fr_1.05fr] lg:gap-4 lg:pb-36">
+        {/* Copy */}
+        <div className="max-w-2xl">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
@@ -118,37 +183,50 @@ export default function Hero({ slides: heroSlides }: { slides: HeroSlide[] }) {
               exit="exit"
               variants={{
                 hidden: {},
-                show: { transition: { staggerChildren: 0.12 } },
-                exit: { transition: { staggerChildren: 0.05 } },
+                show: { transition: { staggerChildren: 0.1 } },
+                exit: { transition: { staggerChildren: 0.04 } },
               }}
             >
               <motion.span
-                variants={{
-                  hidden: { opacity: 0, y: 16 },
-                  show: { opacity: 1, y: 0 },
-                  exit: { opacity: 0, y: -10 },
-                }}
-                className="eyebrow text-brand-400"
+                variants={item(14)}
+                className="inline-flex items-center gap-2.5 rounded-full bg-brand-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-900 ring-1 ring-brand-100 sm:text-[13px]"
               >
+                <Settings className="h-4 w-4 animate-spin-slow text-brand-600" />
                 {slide.eyebrow}
               </motion.span>
               <motion.h1
-                variants={{
-                  hidden: { opacity: 0, y: 28 },
-                  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
-                  exit: { opacity: 0, y: -14, transition: { duration: 0.3 } },
-                }}
-                className="heading-xl mt-5 max-w-[720px] text-balance text-[44px] leading-[1.02] sm:text-6xl lg:text-[64px]"
+                variants={item(26)}
+                className="heading-xl mt-7 text-balance text-ink-900"
               >
-                {slide.title}
+                {lead && <>{lead} </>}
+                <span className="relative inline-block text-brand-600">
+                  {last}
+                  <svg
+                    className="absolute -bottom-3 left-0 h-3.5 w-[85%] text-brand-600"
+                    viewBox="0 0 200 14"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <motion.path
+                      d="M2 9C40 3 80 13 120 7s58-4 78 0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{
+                        duration: 0.9,
+                        delay: 0.7,
+                        ease: "easeOut",
+                      }}
+                    />
+                  </svg>
+                </span>
               </motion.h1>
               <motion.p
-                variants={{
-                  hidden: { opacity: 0, y: 20 },
-                  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
-                  exit: { opacity: 0, y: -10, transition: { duration: 0.3 } },
-                }}
-                className="mt-6 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg"
+                variants={item(18)}
+                className="mt-9 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg"
               >
                 {slide.text}
               </motion.p>
@@ -158,100 +236,104 @@ export default function Hero({ slides: heroSlides }: { slides: HeroSlide[] }) {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
             <ButtonLink href="/products" size="lg">
               Explore our products <ArrowIcon />
             </ButtonLink>
-            <button
+            <motion.button
               type="button"
               onClick={() => openQuote()}
-              className="group inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#08182a]/35 px-8 py-4 text-base font-semibold backdrop-blur-md transition hover:border-brand-400/60 hover:bg-white/10"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.97 }}
+              className="inline-flex animate-pulse-ring items-center gap-2 rounded-full border border-brand-600 bg-white/80 px-8 py-4 text-base font-semibold text-brand-700 transition-colors hover:bg-brand-50"
             >
               Get a quote
-            </button>
+            </motion.button>
           </motion.div>
+
+          {/* Slide indicators */}
+          <div className="mt-14 flex items-center gap-3">
+            {heroSlides.map((s, i) => (
+              <button
+                key={`${i}-${s.title}`}
+                type="button"
+                onClick={() => setActive(i)}
+                aria-label={`Show slide ${i + 1}`}
+                aria-current={i === active}
+                className="relative h-1.5 w-12 overflow-hidden rounded-full bg-brand-200/70"
+              >
+                {i === active && (
+                  <motion.span
+                    key={`bar-${active}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: INTERVAL / 1000, ease: "linear" }}
+                    className="absolute inset-0 origin-left rounded-full bg-brand-600"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Slide indicators */}
-        <div className="mt-12 flex items-center gap-3 sm:mt-14">
-          {heroSlides.map((s, i) => (
-            <button
-              key={`${i}-${s.title}`}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={`Show slide ${i + 1}`}
-              aria-current={i === active}
-              className="relative h-1 w-10 overflow-hidden rounded-full bg-white/25 sm:w-12"
+        {/* Visual */}
+        <div className="relative mx-auto w-full max-w-[640px] lg:max-w-none">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active}
+              initial={{ opacity: 0, x: 30, scale: 0.97 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.8, ease: EASE }}
             >
-              {i === active && (
-                <motion.span
-                  key={`bar-${active}`}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: INTERVAL / 1000, ease: "linear" }}
-                  className="absolute inset-0 origin-left rounded-full bg-brand-400"
-                />
-              )}
-            </button>
-          ))}
-        </div>
-      </motion.div>
+              <motion.div
+                animate={{ y: [0, -10, 0] }}
+                transition={{
+                  duration: 7,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <HeroVisual key={`${active}-${slide.src}`} slide={slide} index={active} priority />
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>
 
-      {/* Floating fact cards */}
-      <motion.div
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 0.7 }}
-        className="absolute right-12 bottom-28 hidden flex-col gap-3 2xl:right-20 xl:flex"
-      >
-        {[
-          ["Oil & Gas", "Petrochemical"],
-          ["Engineering", "Manufacturing"],
-          ["Alloy · Stainless", "Duplex · Super Duplex"],
-        ].map(([a, b], i) => (
+          {/* Floating fact cards */}
           <motion.div
-            key={a}
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 5 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.6 }}
-            className="min-w-[210px] rounded-2xl border border-white/15 bg-[#071526]/75 px-5 py-3 backdrop-blur-xl"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="absolute right-0 bottom-[6%] z-10 hidden w-[15.5rem] flex-col gap-3 sm:flex lg:-right-2 xl:w-64"
           >
-            <p className="font-display text-sm font-semibold">{a}</p>
-            <p className="text-xs text-slate-300">{b}</p>
+            {facts.map(({ icon: Icon, a, b }, i) => (
+              <motion.div
+                key={a}
+                animate={{ y: [0, -6, 0] }}
+                transition={{
+                  duration: 5 + i,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 0.6,
+                }}
+                whileHover={{ scale: 1.04, x: -6 }}
+                className="flex cursor-default items-center gap-3.5 rounded-2xl bg-white/95 px-4 py-3 shadow-[0_18px_40px_-16px_rgb(7_17_43/0.35)] ring-1 ring-brand-100 backdrop-blur"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-display text-sm font-semibold text-ink-900">
+                    {a}
+                  </span>
+                  <span className="block text-xs text-slate-500">{b}</span>
+                </span>
+              </motion.div>
+            ))}
           </motion.div>
-        ))}
-      </motion.div>
-
-      <motion.a
-        href="#welcome"
-        aria-label="Scroll to content"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, y: [0, 6, 0] }}
-        transition={{ opacity: { delay: 1.2 }, y: { duration: 1.8, repeat: Infinity } }}
-        className="absolute bottom-7 left-1/2 z-20 -translate-x-1/2 text-white/70 hover:text-brand-300"
-      >
-        <ChevronDown className="h-6 w-6" />
-      </motion.a>
-
-      {/* Navigation arrows */}
-      <div className="absolute top-1/2 left-3 z-20 -translate-y-1/2 sm:left-5">
-        <button
-          onClick={() => setActive((active - 1 + heroSlides.length) % heroSlides.length)}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#071526]/55 text-white shadow-lg backdrop-blur-md transition hover:border-brand-400/70 hover:bg-brand-600/30"
-          aria-label="Previous slide"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-      </div>
-      <div className="absolute top-1/2 right-3 z-20 -translate-y-1/2 sm:right-5">
-        <button
-          onClick={() => setActive((active + 1) % heroSlides.length)}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#071526]/55 text-white shadow-lg backdrop-blur-md transition hover:border-brand-400/70 hover:bg-brand-600/30"
-          aria-label="Next slide"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
+        </div>
       </div>
     </section>
   );

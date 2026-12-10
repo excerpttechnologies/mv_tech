@@ -24,6 +24,7 @@ src/
     research-development/
     our-machinery/
     industry/
+    innovation/
     career/
     clients/
     contact-us/

@@ -20,7 +20,7 @@ export default function PageHero({
   eyebrow,
   title,
   text,
-  image = "/images/home-banner/1.jpg",
+  image = "/images/home-banner/cnc-lathe.webp",
   crumbs = [],
 }: Props) {
   return (

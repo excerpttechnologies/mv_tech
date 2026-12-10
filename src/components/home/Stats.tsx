@@ -37,8 +37,9 @@ export type ShownStat = { value: number; prefix: string; suffix: string; label: 
 
 export default function Stats({ stats }: { stats: ShownStat[] }) {
   return (
-    <section className="relative border-y border-slate-200 bg-slate-50">
-      <div className="container-x grid grid-cols-2 divide-slate-200 lg:grid-cols-4 lg:divide-x">
+    <section className="relative z-10 -mt-16 pb-6 sm:-mt-20">
+      <div className="container-x">
+      <div className="grid grid-cols-2 divide-slate-100 rounded-3xl bg-white shadow-[0_24px_60px_-24px_rgb(7_17_43/0.28)] ring-1 ring-brand-100 lg:grid-cols-4 lg:divide-x">
         {stats.map((s, i) => (
           <motion.div
             key={i}
@@ -46,10 +47,10 @@ export default function Stats({ stats }: { stats: ShownStat[] }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: i * 0.08 }}
-            whileHover={{ y: -4 }}
-            className="group px-4 py-10 text-center lg:px-8"
+            whileHover={{ y: -6, scale: 1.03 }}
+            className="group px-4 py-8 text-center lg:px-8"
           >
-            <p className="font-display text-4xl font-semibold text-ink-900 sm:text-5xl">
+            <p className="font-display text-3xl font-semibold text-brand-700 sm:text-4xl lg:text-5xl">
               {!s.animate ? (
                 <span className="tabular-nums">
                   {s.prefix}
@@ -70,6 +71,7 @@ export default function Stats({ stats }: { stats: ShownStat[] }) {
             <p className="mt-3 text-sm text-slate-600">{s.label}</p>
           </motion.div>
         ))}
+      </div>
       </div>
     </section>
   );

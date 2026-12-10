@@ -63,7 +63,7 @@ function layout(title: string, body: string) {
   return `<!doctype html><html><body style="margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0b1220">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#0b1220;padding:22px 28px;color:#ffffff;font-size:20px;font-weight:bold">M.V.<span style="color:#0fb35f">TECHNICS</span></td></tr>
+<tr><td style="background:#0b1220;padding:22px 28px;color:#ffffff;font-size:20px;font-weight:bold">M.V.<span style="color:#1f7bf0">TECHNICS</span></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 16px;font-size:20px;color:#0b1220">${escapeHtml(title)}</h1>
 ${body}
@@ -83,7 +83,7 @@ function detailRows(rows: [string, string][]) {
 }
 
 const quoteBlock = (text: string) =>
-  `<div style="margin-top:16px;padding:14px 16px;background:#f8fafc;border-left:3px solid #0fb35f;border-radius:8px;font-size:14px;line-height:1.6">${para(text)}</div>`;
+  `<div style="margin-top:16px;padding:14px 16px;background:#f8fafc;border-left:3px solid #1f7bf0;border-radius:8px;font-size:14px;line-height:1.6">${para(text)}</div>`;
 
 type EnquiryMail = {
   type: "contact" | "quote";
@@ -110,7 +110,7 @@ export function enquiryNotification(e: EnquiryMail, adminUrl: string) {
   const html = layout(
     `New ${kind(e).toLowerCase()} from the website`,
     `${detailRows(rows)}${e.message ? quoteBlock(e.message) : ""}
-<p style="margin:24px 0 0"><a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#009846;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold;font-size:14px">Open in admin panel</a></p>`,
+<p style="margin:24px 0 0"><a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#0a5ce0;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold;font-size:14px">Open in admin panel</a></p>`,
   );
   const text = `${rows
     .filter(([, v]) => v)
@@ -169,7 +169,7 @@ export function applicationNotification(
   const html = layout(
     "New job application",
     `${detailRows(rows)}${a.message ? quoteBlock(a.message) : ""}
-<p style="margin:24px 0 0"><a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#009846;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold;font-size:14px">View CV in admin panel</a></p>`,
+<p style="margin:24px 0 0"><a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#0a5ce0;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold;font-size:14px">View CV in admin panel</a></p>`,
   );
   const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${a.message}\n\nView CV: ${adminUrl}`;
   return { subject, html, text };

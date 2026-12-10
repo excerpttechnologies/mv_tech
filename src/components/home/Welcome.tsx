@@ -6,7 +6,7 @@ import { ArrowIcon, ButtonLink } from "@/components/ui/Button";
 
 export default function Welcome({ about: welcome }: { about: AboutContent }) {
   return (
-    <section id="welcome" className="section relative overflow-hidden bg-white">
+    <section id="welcome" className="section relative overflow-hidden bg-white pt-16 sm:pt-20">
       <div className="absolute inset-0 grid-bg-light [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_60%)]" />
       <div className="container-x relative grid items-center gap-14 lg:grid-cols-2">
         {/* Visual */}

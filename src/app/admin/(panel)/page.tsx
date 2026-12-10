@@ -159,7 +159,7 @@ export default async function AdminDashboard() {
             </Link>
             <Link
               href="/admin/products/new"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgb(0_152_70/0.8)] transition hover:bg-brand-500 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgb(10_92_224/0.8)] transition hover:bg-brand-500 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" /> Add product
             </Link>

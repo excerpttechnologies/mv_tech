@@ -19,13 +19,21 @@ export type MachineryTexts = {
   pageImage: string;
 };
 
-export type Machine = { name: string; image: string };
+export type Machine = {
+  name: string;
+  /** Optional photo; machines without one show a placeholder. */
+  image: string;
+  make?: string;
+  /** Internal machine code, e.g. MVT/CNC-01. */
+  code?: string;
+  /** Range / capacity. */
+  capacity?: string;
+  /** Purpose / remarks. */
+  purpose?: string;
+};
 export type MachineGroup = { group: string; items: string[] };
 
 export type MachineryContent = { texts: MachineryTexts; machines: Machine[]; groups: MachineGroup[] };
-
-/** The home page tile layout is designed for up to this many machines. */
-export const HOME_MACHINES = 5;
 
 export const DEFAULT_MACHINERY: MachineryContent = {
   texts: {

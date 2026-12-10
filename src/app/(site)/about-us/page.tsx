@@ -6,6 +6,7 @@ import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal, { Stagger, StaggerItem } from "@/components/ui/Reveal";
 import { ClientsMarquee } from "@/components/home/Clients";
+import ManufacturingCapabilities from "@/components/about/ManufacturingCapabilities";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { hero } = await getAboutPage();
@@ -56,6 +57,14 @@ export default async function AboutPage() {
               />
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Manufacturing & Facilities: full details inline (per About page requirement) */}
+      <section className="bg-slate-50 py-8 sm:py-12">
+        <div className="container-x">
+          <SectionHeading eyebrow="Capabilities" title="World class facilities and a forward-looking R&D team" align="center" />
+          <ManufacturingCapabilities />
         </div>
       </section>
 

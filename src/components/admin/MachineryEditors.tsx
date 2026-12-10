@@ -8,6 +8,8 @@ import ImageUpload from "./ImageUpload";
 import { SaveBar, Section, lines, useSaver } from "./HomeEditors";
 import { FieldLabel, inputClass, secondaryButton } from "./ui";
 
+const MAX_MACHINES = 80; // keep in sync with saveMachines
+
 /** Up / down / remove buttons for a list row. */
 export function RowTools({
   index,
@@ -112,7 +114,7 @@ export function MachineryTextsEditor({ initial }: { initial: MachineryTexts }) {
 
 type EditMachine = Machine & { uid: number };
 
-export function MachinesEditor({ initial, homeCount }: { initial: Machine[]; homeCount: number }) {
+export function MachinesEditor({ initial }: { initial: Machine[] }) {
   const nextId = useRef(initial.length);
   const [list, setList] = useState<EditMachine[]>(() => initial.map((m, i) => ({ ...m, uid: i })));
   const [uploading, setUploading] = useState(0);
@@ -123,22 +125,15 @@ export function MachinesEditor({ initial, homeCount }: { initial: Machine[]; hom
   return (
     <Section
       id="machines"
-      title="Machines"
-      text={`Machine photos. The home page shows the first ${homeCount} (the first one large); the Machinery page shows all.`}
+      title="Machine register"
+      text="Every machine with its make, code, capacity and purpose. The home page shows them as a 2-row sliding gallery and the Machinery page as a full table. A photo is optional."
     >
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {list.map((m, i) => (
           <li key={m.uid} className="rounded-2xl border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-ink-900">
-                {i + 1}.{" "}
-                {i < homeCount ? (
-                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
-                    {i === 0 ? "Home page · large" : "Home page"}
-                  </span>
-                ) : (
-                  <span className="text-xs font-normal text-slate-500">Machinery page only</span>
-                )}
+                {i + 1}. <span className="font-normal text-slate-500">{m.code || "No code"}</span>
               </p>
               <RowTools
                 index={i}
@@ -148,23 +143,50 @@ export function MachinesEditor({ initial, homeCount }: { initial: Machine[]; hom
                 onRemove={() => setList((l) => l.filter((x) => x.uid !== m.uid))}
               />
             </div>
-            <ImageUpload
-              name={`machine-${m.uid}`}
-              defaultValue={m.image}
-              aspect="aspect-[4/3]"
-              onChange={(url) => update(m.uid, { image: url })}
-              onUploadingChange={(u) => setUploading((n) => n + (u ? 1 : -1))}
-            />
-            <FieldLabel label="Name" required className="mt-3">
-              <input value={m.name} maxLength={80} onChange={(e) => update(m.uid, { name: e.target.value })} className={inputClass} />
-            </FieldLabel>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[9rem_1fr]">
+              <div>
+                <ImageUpload
+                  name={`machine-${m.uid}`}
+                  defaultValue={m.image}
+                  aspect="aspect-[4/3]"
+                  onChange={(url) => update(m.uid, { image: url })}
+                  onUploadingChange={(u) => setUploading((n) => n + (u ? 1 : -1))}
+                />
+                {m.image && (
+                  <button type="button" onClick={() => update(m.uid, { image: "" })} className="mt-1 text-xs font-semibold text-slate-500 hover:text-red-600">
+                    Remove photo
+                  </button>
+                )}
+              </div>
+              <div className="space-y-3">
+                <FieldLabel label="Machine description" required>
+                  <input value={m.name} maxLength={80} onChange={(e) => update(m.uid, { name: e.target.value })} className={inputClass} />
+                </FieldLabel>
+                <div className="grid grid-cols-2 gap-3">
+                  <FieldLabel label="Make">
+                    <input value={m.make ?? ""} maxLength={80} onChange={(e) => update(m.uid, { make: e.target.value })} className={inputClass} />
+                  </FieldLabel>
+                  <FieldLabel label="Code">
+                    <input value={m.code ?? ""} maxLength={40} onChange={(e) => update(m.uid, { code: e.target.value })} placeholder="MVT/CNC-01" className={inputClass} />
+                  </FieldLabel>
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 space-y-3">
+              <FieldLabel label="Range / capacity">
+                <input value={m.capacity ?? ""} maxLength={200} onChange={(e) => update(m.uid, { capacity: e.target.value })} className={inputClass} />
+              </FieldLabel>
+              <FieldLabel label="Purpose / remarks">
+                <textarea rows={2} value={m.purpose ?? ""} maxLength={300} onChange={(e) => update(m.uid, { purpose: e.target.value })} className={inputClass} />
+              </FieldLabel>
+            </div>
           </li>
         ))}
       </ul>
-      {list.length < 30 && (
+      {list.length < MAX_MACHINES && (
         <button
           type="button"
-          onClick={() => setList((l) => [...l, { uid: nextId.current++, name: "", image: "" }])}
+          onClick={() => setList((l) => [...l, { uid: nextId.current++, name: "", image: "", make: "", code: "", capacity: "", purpose: "" }])}
           className={secondaryButton}
         >
           <Plus className="h-4 w-4" /> Add machine
@@ -175,7 +197,10 @@ export function MachinesEditor({ initial, homeCount }: { initial: Machine[]; hom
         status={status}
         disabled={uploading > 0}
         onSave={() =>
-          run(() => saveMachines(list.map(({ name, image }) => ({ name, image }))), "Machines saved. The home page and Machinery page have been updated.")
+          run(
+            () => saveMachines(list.map(({ uid, ...m }) => { void uid; return m; })),
+            "Machines saved. The home page and Machinery page have been updated.",
+          )
         }
       />
     </Section>

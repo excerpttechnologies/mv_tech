@@ -85,7 +85,7 @@ export default function ImageUpload({
       >
         {url ? (
           <>
-            <Image src={url} alt="Product image preview" fill sizes="400px" className={contain ? "object-contain p-4" : "object-cover"} />
+            <Image src={url} alt="Image preview" fill unoptimized sizes="400px" className={contain ? "object-contain p-4" : "object-cover"} />
             <span className="absolute inset-0 flex items-center justify-center gap-2 bg-ink-950/55 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
               <RefreshCw className="h-4 w-4" /> Replace image
             </span>

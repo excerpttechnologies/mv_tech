@@ -279,6 +279,7 @@ const SECTIONS: { name: string; match: (path: string) => boolean; always?: boole
   { name: "Contact", match: (p) => p === "/contact-us", always: true },
   { name: "Manufacturing", match: (p) => p === "/manufacturing-facilities" },
   { name: "Design & Development", match: (p) => p === "/research-development" },
+  { name: "Innovation", match: (p) => p === "/innovation" },
   { name: "Social Responsibility", match: (p) => p === "/social-responsibility" },
   { name: "Women Empowerment", match: (p) => p === "/women-empowerment" },
 ];

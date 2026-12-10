@@ -6,9 +6,8 @@ import Reveal, { Stagger, StaggerItem } from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CareerOpenings from "@/components/careers/CareerOpenings";
 import { getOpenJobs } from "@/lib/careers";
-import { getContactInfo, getPublicSectionSettings } from "@/lib/settings";
+import { getContactInfo } from "@/lib/settings";
 import { getCareerPage } from "@/lib/page-content";
-import { notFound } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { hero } = await getCareerPage();
@@ -21,9 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CareerPage() {
-  const settings = await getPublicSectionSettings();
-  if (!settings.careerEnabled) notFound();
-
   const [jobs, contact, { hero, life, apply, openings }] = await Promise.all([
     getOpenJobs(),
     getContactInfo(),

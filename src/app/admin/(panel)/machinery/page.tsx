@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
-import { HOME_MACHINES, getMachineryAdmin } from "@/lib/machinery";
+import { getMachineryAdmin } from "@/lib/machinery";
 import { MachineGroupsEditor, MachineryTextsEditor, MachinesEditor } from "@/components/admin/MachineryEditors";
 import { PageHeader, secondaryButton } from "@/components/admin/ui";
 
@@ -22,7 +22,7 @@ export default async function AdminMachineryPage() {
       <nav aria-label="Sections" className="flex flex-wrap gap-2">
         {[
           ["#texts", "Texts & banner"],
-          ["#machines", "Machines"],
+          ["#machines", "Machine register"],
           ["#groups", "Equipment list"],
         ].map(([href, label]) => (
           <a
@@ -35,7 +35,7 @@ export default async function AdminMachineryPage() {
         ))}
       </nav>
       <MachineryTextsEditor initial={content.texts} />
-      <MachinesEditor initial={content.machines} homeCount={HOME_MACHINES} />
+      <MachinesEditor initial={content.machines} />
       <MachineGroupsEditor initial={content.groups} />
     </div>
   );

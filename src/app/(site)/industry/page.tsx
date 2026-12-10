@@ -4,8 +4,6 @@ import { getIndustryPage } from "@/lib/page-content";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { Stagger, StaggerItem } from "@/components/ui/Reveal";
-import { getPublicSectionSettings } from "@/lib/settings";
-import { notFound } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { hero, sectors } = await getIndustryPage();
@@ -17,8 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function IndustryPage() {
-  const settings = await getPublicSectionSettings();
-  if (!settings.industryEnabled) notFound();
   const { hero, sectors, clients } = await getIndustryPage();
   return (
     <>

@@ -32,13 +32,13 @@ export default function SectionHeading({
         </span>
       )}
       <h2
-        className={`heading-lg mt-4 ${dark ? "text-white" : "text-ink-900"}`}
+        className={`heading-lg mt-2.5 ${dark ? "text-white" : "text-ink-900"}`}
       >
         {title}
       </h2>
       {text && (
         <p
-          className={`mt-5 text-base leading-relaxed sm:text-lg ${
+          className={`mt-2.5 text-base leading-relaxed sm:text-lg ${
             dark ? "text-slate-300" : "text-slate-600"
           }`}
         >

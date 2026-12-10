@@ -1,68 +1,66 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Cog, FlaskConical } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, FlaskConical } from "lucide-react";
 import { getCapabilities } from "@/lib/capabilities";
-import { Stagger, StaggerItem } from "@/components/ui/Reveal";
+import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
+/**
+ * Design & Development capability item (Home page only).
+ * Clean, compact section: centered heading, background image overlay,
+ * icon + badge, title, summary, and Read More Details link to /research-development.
+ */
 export default async function Capabilities() {
-  const { section, manufacturing, research } = await getCapabilities();
-  const cards = [
-    {
-      href: "/manufacturing-facilities",
-      icon: Cog,
-      title: manufacturing.title,
-      text: manufacturing.summary,
-      image: manufacturing.image,
-    },
-    {
-      href: "/research-development",
-      icon: FlaskConical,
-      title: research.title,
-      text: research.summary,
-      image: research.image,
-    },
-  ];
+  const { section, research } = await getCapabilities();
+
   return (
-    <section id="capabilities" className="section scroll-mt-24 bg-white">
-      <div className="container-x">
-        <SectionHeading
-          eyebrow={section.eyebrow}
-          title={section.title}
-          align="center"
-        />
-        <Stagger className="mt-12 grid gap-6 lg:grid-cols-2" stagger={0.15}>
-          {cards.map(({ href, icon: Icon, title, text, image }) => (
-            <StaggerItem key={href}>
-              <Link
-                href={href}
-                className="group relative block aspect-[16/11] overflow-hidden rounded-3xl bg-ink-900 text-white transition-all duration-500 hover:-translate-y-1.5 hover:shadow-glow sm:aspect-[16/9]"
-              >
-                <Image
-                  src={image}
-                  alt={title}
-                  fill
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/50 to-transparent" />
-                <div className="absolute inset-0 flex flex-col justify-end p-7 sm:p-9">
-                  <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="font-display text-2xl font-semibold sm:text-3xl">{title}</h3>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">
-                    {text}
-                  </p>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-400">
-                    Read more
-                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
+    <section className="relative overflow-hidden bg-slate-50 py-8 sm:py-12">
+      {/* Background image overlay */}
+      {research.image && (
+        <div className="absolute inset-0 opacity-[0.06]">
+          <Image
+            src={research.image}
+            alt=""
+            fill
+            className="object-cover"
+          />
+        </div>
+      )}
+
+      <div className="container-x relative">
+        <SectionHeading eyebrow={section.eyebrow} title={section.title} align="center" />
+
+        <div className="mx-auto mt-6 max-w-2xl">
+          <Reveal delay={0.1}>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-lg shadow-brand-600/25">
+                  <FlaskConical className="h-5 w-5" />
                 </div>
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
+                <span className="inline-flex items-center rounded-full border border-brand-200/60 bg-brand-50 px-2.5 py-0.5 text-xs font-bold tracking-wide text-brand-700 uppercase">
+                  Innovation &amp; CAD/CAM
+                </span>
+              </div>
+
+              <h3 className="font-display text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">
+                {research.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                {research.summary}
+              </p>
+
+              <div className="mt-4 flex items-center gap-2">
+                <Link
+                  href="/research-development"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 transition-colors hover:text-brand-600"
+                >
+                  Read More Details
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

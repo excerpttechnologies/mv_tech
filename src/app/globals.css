@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand: green from the MVT logo */
-  --color-brand-50: #ecfdf3;
-  --color-brand-100: #d1fae1;
-  --color-brand-200: #a7f3c8;
-  --color-brand-300: #6ee7a6;
-  --color-brand-400: #34d37f;
-  --color-brand-500: #0fb35f;
-  --color-brand-600: #009846;
-  --color-brand-700: #067a3a;
-  --color-brand-800: #085f30;
-  --color-brand-900: #074e29;
-  --color-brand-950: #032c17;
+  /* Brand: blue (matches the MVT logo) */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #8fc0fb;
+  --color-brand-400: #55a0f8;
+  --color-brand-500: #1f7bf0;
+  --color-brand-600: #0a5ce0;
+  --color-brand-700: #0848b5;
+  --color-brand-800: #0a3b8f;
+  --color-brand-900: #0b2f70;
+  --color-brand-950: #071b44;
 
   /* Accent: amber from the original site */
   --color-accent-300: #f9d98a;
@@ -21,24 +21,44 @@
   --color-accent-600: #d9982a;
 
   /* Ink: deep navy-charcoal for dark sections */
-  --color-ink-950: #060b14;
-  --color-ink-900: #0b1220;
-  --color-ink-800: #111a2b;
-  --color-ink-700: #1b2537;
-  --color-ink-600: #2a3548;
+  --color-ink-950: #07112b;
+  --color-ink-900: #0c1a3a;
+  --color-ink-800: #12254d;
+  --color-ink-700: #1c3262;
+  --color-ink-600: #2c4479;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-soft: 0 10px 40px -12px rgb(6 11 20 / 0.18);
-  --shadow-glow: 0 0 0 1px rgb(0 152 70 / 0.25), 0 18px 50px -20px rgb(0 152 70 / 0.5);
+  --shadow-glow: 0 0 0 1px rgb(10 92 224 / 0.25), 0 18px 50px -20px rgb(10 92 224 / 0.5);
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float-slow 9s ease-in-out infinite;
+  --animate-sway: sway 10s ease-in-out infinite alternate;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
+  }
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(0.4deg); }
+  }
+  @keyframes sway {
+    from { transform: translateX(-2%); }
+    to { transform: translateX(2%); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgb(10 92 224 / 0.35); }
+    70%, 100% { box-shadow: 0 0 0 14px rgb(10 92 224 / 0); }
+  }
+  @keyframes line-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
@@ -65,7 +85,7 @@ body {
 }
 
 ::selection {
-  background: #009846;
+  background: #0a5ce0;
   color: #fff;
 }
 
@@ -81,7 +101,8 @@ body {
   }
   .eyebrow::before {
     content: "";
-    @apply h-px w-6 bg-brand-600;
+    @apply h-px w-6 origin-left bg-brand-600;
+    animation: line-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .heading-xl {
     @apply font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl;
@@ -155,7 +176,7 @@ body {
     background-color: rgb(255 255 255 / 0.35);
   }
   &::-webkit-scrollbar-thumb:active {
-    background-color: rgb(0 152 70 / 0.85);
+    background-color: rgb(10 92 224 / 0.85);
   }
   &::-webkit-scrollbar-button,
   &::-webkit-scrollbar-corner {

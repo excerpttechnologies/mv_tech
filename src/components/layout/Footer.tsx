@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { quickLinks, site } from "@/data/site";
+import { site, type NavItem } from "@/data/site";
 import { byCategory, type Category, type Product } from "@/data/products";
 import type { ContactInfo } from "@/lib/settings";
 
@@ -9,26 +9,17 @@ export default function Footer({
   products,
   categories,
   contact,
-  innovationEnabled,
-  industryEnabled,
-  careerEnabled,
+  links,
 }: {
   products: Product[];
   categories: Category[];
   contact: ContactInfo;
-  innovationEnabled: boolean;
-  industryEnabled: boolean;
-  careerEnabled: boolean;
+  links: NavItem[];
 }) {
   // Valve Components as before; otherwise the first category that has products.
-  const withProducts = categories.filter(
-    (c) => byCategory(products, c.slug).length > 0,
-  );
-  const footerCategory =
-    withProducts.find((c) => c.slug === "valve") ?? withProducts[0];
-
+  const withProducts = categories.filter((c) => byCategory(products, c.slug).length > 0);
+  const footerCategory = withProducts.find((c) => c.slug === "valve") ?? withProducts[0];
   const year = new Date().getFullYear();
-
   return (
     <footer className="relative overflow-hidden bg-ink-950 text-slate-300">
       <div className="absolute inset-0 grid-bg opacity-40" />
@@ -50,11 +41,9 @@ export default function Footer({
                 M.V.<span className="text-brand-400">TECHNICS</span>
               </span>
             </Link>
-
             <p className="mt-6 text-sm leading-relaxed text-slate-400">
               {site.footerBlurb}
             </p>
-
             <div className="mt-6 flex items-center gap-4">
               <Image
                 src="/images/20th-anniversery.png"
@@ -82,25 +71,17 @@ export default function Footer({
             <h3 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-white">
               Quick Links
             </h3>
-
             <ul className="mt-5 space-y-2.5 text-sm">
-              {quickLinks
-                .filter(
-                  (l) =>
-                    (l.href !== "/innovation" || innovationEnabled) &&
-                    (l.href !== "/industry" || industryEnabled) &&
-                    (l.href !== "/career" || careerEnabled),
-                )
-                .map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="text-slate-400 transition-colors hover:text-brand-400"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
+              {links.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    className="text-slate-400 transition-colors hover:text-brand-400"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -109,12 +90,8 @@ export default function Footer({
             <h3 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-white">
               {footerCategory?.title ?? "Our Products"}
             </h3>
-
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-              {(footerCategory
-                ? byCategory(products, footerCategory.slug)
-                : products.slice(0, 10)
-              ).map((p) => (
+              {(footerCategory ? byCategory(products, footerCategory.slug) : products.slice(0, 10)).map((p) => (
                 <li key={p.slug}>
                   <Link
                     href={`/products/${p.slug}`}
@@ -132,7 +109,6 @@ export default function Footer({
             <h3 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-white">
               Contact
             </h3>
-
             <ul className="mt-5 space-y-4 text-sm">
               <li className="flex gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
@@ -146,7 +122,6 @@ export default function Footer({
                   {contact.address.city}
                 </span>
               </li>
-
               <li className="flex gap-3">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                 <span className="flex flex-col">
@@ -161,7 +136,6 @@ export default function Footer({
                   ))}
                 </span>
               </li>
-
               <li className="flex gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                 <span className="flex flex-col text-slate-400">
@@ -180,7 +154,6 @@ export default function Footer({
                 </span>
               </li>
             </ul>
-
             <div className="mt-6 flex items-center gap-4">
               <Image
                 src="/images/qrcode.png"
@@ -190,9 +163,7 @@ export default function Footer({
                 unoptimized
                 className="h-32 w-32 shrink-0 rounded-xl bg-white p-1.5 shadow-lg shadow-black/30"
               />
-              <p className="text-sm leading-relaxed text-slate-400">
-                Scan the QR code to save our contact details.
-              </p>
+              <p className="text-sm leading-relaxed text-slate-400">Scan the QR code to save our contact details.</p>
             </div>
           </div>
         </div>
@@ -201,7 +172,6 @@ export default function Footer({
           <p>
             © {year} {site.name}. All Rights Reserved.
           </p>
-
           <p>
             Designed and Developed by{" "}
             <a

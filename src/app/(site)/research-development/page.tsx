@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { getCapabilities } from "@/lib/capabilities";
 import PageHero from "@/components/ui/PageHero";
@@ -7,16 +6,11 @@ import Gallery from "@/components/ui/Gallery";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { research } = await getCapabilities();
-
-  return {
-    title: research.pageTitle,
-    description: research.summary,
-  };
+  return { title: research.pageTitle, description: research.summary };
 }
 
 export default async function ResearchPage() {
   const { research } = await getCapabilities();
-
   return (
     <>
       <PageHero
@@ -32,30 +26,26 @@ export default async function ResearchPage() {
           <div className="lg:col-span-4">
             <Reveal>
               <span className="eyebrow">Since 2002</span>
-              <h2 className="heading-lg mt-4 text-ink-900">
-                {research.pageHeading}
-              </h2>
+              <h2 className="heading-lg mt-4 text-ink-900">{research.pageHeading}</h2>
             </Reveal>
-
             {research.tools.length > 0 && (
-              <Reveal delay={0.1} className="mt-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                  Tools we work with
-                </p>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {research.tools.map((t, i) => (
-                    <li
-                      key={i}
-                      className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
-                    >
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
+            <Reveal delay={0.1} className="mt-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                Tools we work with
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {research.tools.map((t, i) => (
+                  <li
+                    key={i}
+                    className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
+                  >
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
             )}
           </div>
-
           <div className="space-y-5 lg:col-span-8">
             {research.paragraphs.map((p, i) => (
               <Reveal key={i} delay={0.06 * i}>
@@ -67,15 +57,15 @@ export default async function ResearchPage() {
       </section>
 
       {research.gallery.length > 0 && (
-        <section className="section bg-slate-50">
-          <div className="container-x">
-            <Gallery
-              images={research.gallery}
-              alt="Research and development"
-              columns={3}
-            />
-          </div>
-        </section>
+      <section className="section bg-slate-50">
+        <div className="container-x">
+          <Gallery
+            images={research.gallery}
+            alt="Research and development"
+            columns={3}
+          />
+        </div>
+      </section>
       )}
     </>
   );

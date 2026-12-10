@@ -11,6 +11,7 @@ const pageRedirects: Record<string, string> = {
   "reaserch-development.html": "/research-development",
   "our-machinery.html": "/our-machinery",
   "industry.html": "/industry",
+  "innovation.html": "/innovation",
   "career.html": "/career",
   "client.html": "/clients",
   "contact-us.html": "/contact-us",
