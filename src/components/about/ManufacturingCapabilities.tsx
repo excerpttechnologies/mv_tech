@@ -48,7 +48,7 @@ export default async function ManufacturingCapabilities() {
       </div>
 
       {/* Main image */}
-      {manufacturing.image && (
+      {/* {manufacturing.image && (
         <Reveal>
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl sm:aspect-[21/9]">
             <Image
@@ -60,7 +60,7 @@ export default async function ManufacturingCapabilities() {
             />
           </div>
         </Reveal>
-      )}
+      )} */}
 
       {/* Gallery */}
       {manufacturing.gallery.length > 0 && (
